@@ -24,12 +24,12 @@ sretry_submit_batch() {
 
 # queue a CPU-only check using the original job's account and partition.
 sretry_submit_check() (
-    local original_id=$1 log_path=$2 job_record record_id account partition variable
+    local original_id=$1 log_path=$2 job_record record_id account partition original_name variable
     shift 2
-    job_record=$(command squeue --jobs="$original_id" --states=all --noheader --format='%i|%a|%P') || exit
-    IFS='|' read -r record_id account partition <<< "$job_record"
-    if [[ "$record_id" != "$original_id" || "$job_record" == *$'\n'* || -z "$account" || -z "$partition" ]]; then
-        printf 'could not identify job %s as a single local allocation with an account and partition\n' "$original_id" >&2
+    job_record=$(command squeue --jobs="$original_id" --states=all --noheader --format='%i|%a|%P|%j') || exit
+    IFS='|' read -r record_id account partition original_name <<< "$job_record"
+    if [[ "$record_id" != "$original_id" || "$job_record" == *$'\n'* || -z "$account" || -z "$partition" || -z "$original_name" ]]; then
+        printf 'could not read the name, account and partition for a single local job %s\n' "$original_id" >&2
         exit 1
     fi
 
@@ -37,7 +37,7 @@ sretry_submit_check() (
     for variable in "${!SBATCH_@}"; do
         unset "$variable"
     done
-    sretry_submit_batch --account="$account" --partition="$partition" \
+    sretry_submit_batch --job-name="check_$original_name" --account="$account" --partition="$partition" \
         --dependency="afternotok:$original_id" --kill-on-invalid-dep=yes \
         --output="$log_path" "$sretry_directory/slurm_retry_check.sh" "$original_id" "$@"
 )
