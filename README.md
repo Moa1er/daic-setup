@@ -30,20 +30,30 @@ The report stays in your terminal unless you redirect it. For field definitions,
 
 ## Retry a failed job once
 
-`job.sh` watches a single `sbatch` submission and repeats the same command once
-after a 10-minute cooldown if the job times out, exits `135:0`, or exits `1:0`
-with a readable storage I/O error (`errno 5`) in its Slurm logs. The retry has a
-new job ID. Use `%j` in custom log paths to keep both attempts' output.
+`sretry` submits one Slurm job and queues one conditional replay. It returns
+the three job IDs after submission, so you can disconnect. If the original
+fails, a CPU-only check approves a timeout, `FAILED 135:0`, or `FAILED 1:0`
+with a readable storage I/O error (`errno 5`). It releases the retry at least
+10 minutes after the failure. Successful originals have both dependent jobs
+cancelled automatically.
 
 ```bash
-wget -O job.sh https://raw.githubusercontent.com/Moa1er/daic-setup/main/job.sh
-source ./job.sh
-job sbatch --exclude=gpu31 my_job.sh
+mkdir -p "$HOME/.config/daic"
+wget -O "$HOME/.config/daic/sretry.sh" https://raw.githubusercontent.com/Moa1er/daic-setup/main/sretry.sh
+wget -O "$HOME/.config/daic/slurm_retry_check.sh" https://raw.githubusercontent.com/Moa1er/daic-setup/main/slurm_retry_check.sh
+source "$HOME/.config/daic/sretry.sh"
+sretry --exclude=gpu31 my_job.sh
 ```
 
-Run the wrapper on a DAIC login node, in a `screen` session if disconnecting.
-It accepts single-job batch files or `--wrap` commands. A replay starts the same
-script from its entry point, so checkpoint recovery and handling partial outputs
-belong in that script. Use ordinary `sbatch` for arrays and heterogeneous jobs.
+Run the submission on a DAIC login node. `sretry` takes a single local batch
+file or `--wrap` command. Use ordinary `sbatch` for arrays, heterogeneous
+jobs, `--wait`, or custom submission dependencies. Put `--` before the batch
+file if a script argument uses a reserved Slurm option name.
+
+Each original has two extra pending jobs. The check uses the original account
+and partition and needs access to Slurm accounting and the original logs. A
+replay starts the script at its entry point. Keep the inputs available and let
+the script handle saved checkpoints and partial outputs. Use `%j` in custom
+log paths to keep logs for both attempts.
 
 Written with OpenAI Codex. Released under the [MIT License](LICENSE).
