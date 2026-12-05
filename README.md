@@ -38,7 +38,7 @@ new job ID. Use `%j` in custom log paths to keep both attempts' output.
 ```bash
 wget -O job.sh https://raw.githubusercontent.com/Moa1er/daic-setup/main/job.sh
 source ./job.sh
-job sbatch --exclude=gpu31 my_job.sh "argument with spaces"
+job sbatch --exclude=gpu31 my_job.sh
 ```
 
 Run the wrapper on a DAIC login node, in a `screen` session if disconnecting.
