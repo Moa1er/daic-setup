@@ -46,15 +46,4 @@ It accepts single-job batch files or `--wrap` commands. A replay starts the same
 script from its entry point, so checkpoint recovery and handling partial outputs
 belong in that script. Use ordinary `sbatch` for arrays and heterogeneous jobs.
 
-`slurm_retry_demo.sh` uses a shared marker directory to exit `135` after 20
-seconds on its first attempt and succeed on the retry. From a shared directory,
-create a fresh marker path for every demonstration:
-
-```bash
-wget -O slurm_retry_demo.sh https://raw.githubusercontent.com/Moa1er/daic-setup/main/slurm_retry_demo.sh
-demo_dir=$(mktemp -d "$PWD/retry-demo.XXXXXX")
-job sbatch --account=YOUR_ACCOUNT --partition=YOUR_PARTITION \
-    slurm_retry_demo.sh "$demo_dir/first-attempt"
-```
-
 Written with OpenAI Codex. Released under the [MIT License](LICENSE).
