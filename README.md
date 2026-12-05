@@ -56,4 +56,4 @@ replay starts the script at its entry point. Keep the inputs available and let
 the script handle saved checkpoints and partial outputs. Use `%j` in custom
 log paths to keep logs for both attempts.
 
-Written with OpenAI Codex. Released under the [MIT License](LICENSE).
+Released under the [MIT License](LICENSE).
