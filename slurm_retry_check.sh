@@ -4,7 +4,7 @@
 #SBATCH --cpus-per-task=2
 #SBATCH --mem=512M
 #SBATCH --time=00:12:00
-#SBATCH --exclude=gpu31
+#SBATCH --exclude=gpu03,gpu31
 
 set -eu
 

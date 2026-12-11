@@ -42,7 +42,7 @@ mkdir -p "$HOME/.config/daic"
 wget -O "$HOME/.config/daic/sretry.sh" https://raw.githubusercontent.com/Moa1er/daic-setup/main/sretry.sh
 wget -O "$HOME/.config/daic/slurm_retry_check.sh" https://raw.githubusercontent.com/Moa1er/daic-setup/main/slurm_retry_check.sh
 source "$HOME/.config/daic/sretry.sh"
-sretry --exclude=gpu31 my_job.sh
+sretry --exclude=gpu03,gpu31 my_job.sh
 ```
 
 Run the submission on a DAIC login node. `sretry` takes a single local batch
